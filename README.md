@@ -7,8 +7,7 @@ Projet fil rouge du module M114 · Développement web et génie logiciel (INNIA,
 
 | Nom | Compte GitHub | Rôle au TP1 |
 |---|---|---|
-| Prénom NOM | @compte1 | pilote |
-| Prénom NOM | @compte2 | copilote |
+| Othman BADI | @OthmanBadi | pilote |
 
 ## Installer le projet
 
