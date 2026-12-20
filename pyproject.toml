@@ -14,6 +14,7 @@ line-length = 100
 target-version = "py312"
 
 [tool.ruff.lint]
+ignore = ["N818"]
 # E/W : style PEP 8 · F : erreurs (variables inutilisées…) · I : ordre des imports
 # N : nommage PEP 8 · B : pièges fréquents · UP : syntaxe moderne · SIM : simplifications
 select = ["E", "W", "F", "I", "N", "B", "UP", "SIM"]
