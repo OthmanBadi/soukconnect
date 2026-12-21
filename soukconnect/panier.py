@@ -5,13 +5,13 @@ from decimal import Decimal
 from soukconnect.client import Client
 from soukconnect.exceptions import QuantiteInvalide
 from soukconnect.outils import arrondir
-from soukconnect.produit import Produit, verifier_quantite
+from soukconnect.produit import ProduitEnStock, verifier_quantite
 
 
 class LignePanier:
     """Un produit et sa quantité dans le panier."""
 
-    def __init__(self, produit: Produit, quantite: int):
+    def __init__(self, produit: ProduitEnStock, quantite: int):
         verifier_quantite(quantite)
         self.produit = produit
         self.quantite = quantite
@@ -42,13 +42,13 @@ class Panier:
     def lignes(self) -> tuple[LignePanier, ...]:
         return tuple(self._lignes.values())
 
-    def quantite_de(self, produit: Produit) -> int:
+    def quantite_de(self, produit: ProduitEnStock) -> int:
         """Quantité de ce produit dans le panier (0 s'il n'y est pas)."""
 
         ligne = self._lignes.get(produit.sku)
         return ligne.quantite if ligne is not None else 0
 
-    def ajouter(self, produit: Produit, quantite: int = 1) -> None:
+    def ajouter(self, produit: ProduitEnStock, quantite: int = 1) -> None:
         """Ajoute ou cumule ; lève StockInsuffisant si le total dépasse le stock."""
         verifier_quantite(quantite)
 
@@ -62,7 +62,7 @@ class Panier:
         else:
             ligne_existante.quantite = nouvelle_quantite
 
-    def retirer(self, produit: Produit, quantite: int | None = None) -> None:
+    def retirer(self, produit: ProduitEnStock, quantite: int | None = None) -> None:
         """Retire une quantité, ou toute la ligne si quantite vaut None ; KeyError si absent."""
         ligne_existante = self._lignes.get(produit.sku)
 
@@ -80,7 +80,7 @@ class Panier:
         else:
             ligne_existante.quantite -= quantite
 
-    def changer_quantite(self, produit: Produit, quantite: int) -> None:
+    def changer_quantite(self, produit: ProduitEnStock, quantite: int) -> None:
 
         if isinstance(quantite, bool) or not isinstance(quantite, int) or quantite < 0:
             raise QuantiteInvalide(f"Quantité invalide : {quantite!r}")
