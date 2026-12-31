@@ -20,7 +20,9 @@ class ListeFavoris:
         if produit.sku in self._produits:
             return False
         if len(self._produits) >= TAILLE_MAXIMALE:
-            raise ListeFavorisPleine(f"La liste de favoris est limitée à {TAILLE_MAXIMALE} produits")
+            raise ListeFavorisPleine(
+                f"La liste de favoris est limitée à {TAILLE_MAXIMALE} produits"
+            )
         self._produits[produit.sku] = produit
         return True
 
