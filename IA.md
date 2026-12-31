@@ -7,6 +7,7 @@ Une entrée par usage en zone orange (et par usage notable en zone verte).
 |---|---|---|---|---|---|---|
 | 2026-09-15 | TP1 | Assistant de l'établissement | « Explique la différence entre git add et git commit » | L'explication des zones | Rien : confirmée par le chapitre 2 de Pro Git | Lecture de la doc |
 | 2026-12-20 | TP2 | Assistant autorisé | « Modélise les produits et les paiements de SoukConnect en Python orienté objet. » | Rien (audit uniquement) | Rejeté : hiérarchie 4 niveaux, getters/setters, GestionnaireBoutique, isinstance, float | Revue critique & pytest |
+| 2026-04-20 | TP7 | Assistant autorisé | « Relis le diff des PR US-33 et US-34 comme 3e relecteur (zone verte). » | Vérification du tri par nom dans `IndexTexte.rechercher()` | Rejeté : suggestion de recherche floue (Levenshtein) hors périmètre US-33 | Grille `docs/revue-de-code.md` & pytest |
 
 # Audit IA — Modélisation produits et paiements (TP2 SoukConnect)
 
