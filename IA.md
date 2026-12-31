@@ -7,6 +7,7 @@ Une entrée par usage en zone orange (et par usage notable en zone verte).
 |---|---|---|---|---|---|---|
 | 2026-09-15 | TP1 | Assistant de l'établissement | « Explique la différence entre git add et git commit » | L'explication des zones | Rien : confirmée par le chapitre 2 de Pro Git | Lecture de la doc |
 | 2026-12-20 | TP2 | Assistant autorisé | « Modélise les produits et les paiements de SoukConnect en Python orienté objet. » | Rien (audit uniquement) | Rejeté : hiérarchie 4 niveaux, getters/setters, GestionnaireBoutique, isinstance, float | Revue critique & pytest |
+| 2026-12-31 | TP4 | Assistant autorisé | « Compléter FileCommandes, RetirerArticle, ChangerQuantite et interpréter les mesures TP4 » | Implémentation des méthodes et interprétation des mesures | Vérifié la conformité aux signatures, exceptions et complexités attendues | pytest (95 passed), ruff check & mesure_tp4 |
 
 # Audit IA — Modélisation produits et paiements (TP2 SoukConnect)
 
