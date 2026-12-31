@@ -18,11 +18,11 @@ SEUIL_LIVRAISON_GRATUITE = Decimal("500")
 
 
 class StatutCommande(StrEnum):
-    EN_ATTENTE = "EN_ATTENTE"
-    PAYEE = "PAYEE"
-    EXPEDIEE = "EXPEDIEE"
-    LIVREE = "LIVREE"
-    ANNULEE = "ANNULEE"
+    EN_ATTENTE = "en attente"
+    PAYEE = "payée"
+    EXPEDIEE = "expédiée"
+    LIVREE = "livrée"
+    ANNULEE = "annulée"
 
 
 TRANSITIONS: dict[StatutCommande, set[StatutCommande]] = {
