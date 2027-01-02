@@ -5,11 +5,13 @@ Le contrat exprime les montants en centimes entiers (14990 = 149,90 DH), comme l
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from decimal import ROUND_HALF_UP, Decimal
 from typing import Literal
 
 from pydantic import BaseModel, Field
 
+from soukconnect.coffret import Coffret
 from soukconnect.commande import Commande
 from soukconnect.equitable import (
     PartCooperative,
@@ -214,3 +216,35 @@ class ReponseDto(BaseModel):
     reponse: str
     sources: list[str]
     score: float
+
+
+class CoffretDto(BaseModel):
+    produits: list[ProduitDto]
+    sous_total: int
+    frais_livraison: int
+    total: int
+    budget: int
+    budget_restant: int
+    livraison_offerte: bool
+    economie_livraison: int
+    nombre_cooperatives: int
+    repartition: RepartitionEquitableDto
+
+    @classmethod
+    def depuis(
+        cls,
+        coffret: Coffret,
+        categorie_de: Callable[[Produit], str | None],
+    ) -> CoffretDto:
+        return cls(
+            produits=[ProduitDto.depuis(p, categorie_de(p)) for p in coffret.produits],
+            sous_total=centimes(coffret.sous_total),
+            frais_livraison=centimes(coffret.frais_livraison),
+            total=centimes(coffret.total),
+            budget=centimes(coffret.budget),
+            budget_restant=centimes(coffret.budget_restant),
+            livraison_offerte=coffret.livraison_offerte,
+            economie_livraison=centimes(coffret.economie_livraison),
+            nombre_cooperatives=coffret.nombre_cooperatives,
+            repartition=RepartitionEquitableDto.depuis(coffret.repartition),
+        )

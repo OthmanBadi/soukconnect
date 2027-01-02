@@ -187,12 +187,17 @@ async function chargerProduits(filtres = derniersFiltres) {
 
 async function chargerCategories() {
   const racine = await appeler("/categories");
-  const select = document.querySelector("select[name=categorie]");
+  const selects = [
+    document.querySelector("select[name=categorie]"),
+    document.getElementById("coffret-categorie"),
+  ].filter(Boolean);
   const parcourir = (noeud, niveau) => {
     for (const enfant of noeud.enfants) {
-      const option = element("option", `${"— ".repeat(niveau)}${enfant.nom} (${enfant.nombre_produits})`);
-      option.value = enfant.nom;
-      select.append(option);
+      for (const select of selects) {
+        const option = element("option", `${"— ".repeat(niveau)}${enfant.nom} (${enfant.nombre_produits})`);
+        option.value = enfant.nom;
+        select.append(option);
+      }
       parcourir(enfant, niveau + 1);
     }
   };
@@ -229,6 +234,78 @@ function brancherCommande() {
   });
 }
 
+function brancherCoffret() {
+  document.getElementById("form-coffret").addEventListener("submit", async (evenement) => {
+    evenement.preventDefault();
+    const formulaire = new FormData(evenement.target);
+    const budgetDH = Number(formulaire.get("budget"));
+    const parametres = new URLSearchParams({
+      budget: String(Math.round(budgetDH * 100)),
+      multiCoop: formulaire.get("multiCoop") ? "true" : "false",
+    });
+    const categorie = formulaire.get("categorie");
+    if (categorie) parametres.set("categorie", categorie);
+
+    const resultat = document.getElementById("resultat-coffret");
+    const repartitionZone = document.getElementById("repartition-coffret");
+    afficherMessage("message-coffret", "Composition en cours…");
+    try {
+      const coffret = await appeler(`/coffret?${parametres}`);
+      if (coffret.produits.length === 0) {
+        resultat.hidden = true;
+        resultat.replaceChildren();
+        repartitionZone.hidden = true;
+        repartitionZone.replaceChildren();
+        afficherMessage("message-coffret", "Aucun produit disponible dans ce budget.");
+        return;
+      }
+      afficherMessage("message-coffret", "");
+      const liste = element("ul", "", "coffret-liste");
+      for (const produit of coffret.produits) {
+        const item = element("li");
+        const coop = produit.cooperative ? ` (${produit.cooperative})` : "";
+        item.append(element("span", `${produit.nom}${coop}`), element("strong", formaterDH(produit.prix)));
+        liste.append(item);
+      }
+      const livraisonTexte = coffret.livraison_offerte
+        ? `Livraison offerte (${formaterDH(coffret.economie_livraison)} économisés)`
+        : coffret.frais_livraison > 0
+          ? `Livraison incluse : ${formaterDH(coffret.frais_livraison)}`
+          : "Livraison gratuite (numérique)";
+      const resume = element(
+        "p",
+        `Total : ${formaterDH(coffret.total)} · Reste : ${formaterDH(coffret.budget_restant)} · ${coffret.nombre_cooperatives} coopérative(s)`,
+        "coffret-meta",
+      );
+      const livraison = element("p", livraisonTexte, "coffret-meta");
+      const boutonAjout = element("button", "Ajouter le coffret au panier");
+      boutonAjout.type = "button";
+      boutonAjout.addEventListener("click", async () => {
+        try {
+          let panier = await obtenirPanier();
+          for (const produit of coffret.produits) {
+            panier = await appeler(`/paniers/${panier.id}/lignes`, {
+              method: "POST",
+              body: JSON.stringify({ sku: produit.sku, quantite: 1 }),
+            });
+          }
+          afficherPanier(panier);
+          afficherMessage("message-coffret", "Coffret ajouté au panier.");
+        } catch (erreur) {
+          afficherMessage("message-coffret", erreur.message, true);
+        }
+      });
+      resultat.replaceChildren(liste, resume, livraison, boutonAjout);
+      resultat.hidden = false;
+      afficherRepartition("repartition-coffret", coffret.repartition, "Répartition équitable du coffret");
+    } catch (erreur) {
+      resultat.hidden = true;
+      repartitionZone.hidden = true;
+      afficherMessage("message-coffret", erreur.message, true);
+    }
+  });
+}
+
 function brancherAssistant() {
   document.getElementById("form-assistant").addEventListener("submit", async (evenement) => {
     evenement.preventDefault();
@@ -250,6 +327,7 @@ document.getElementById("filtres").addEventListener("submit", (evenement) => {
   chargerProduits(Object.fromEntries(new FormData(evenement.target)));
 });
 brancherCommande();
+brancherCoffret();
 brancherAssistant();
 chargerCategories();
 chargerProduits();
