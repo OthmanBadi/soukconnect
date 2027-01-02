@@ -69,6 +69,65 @@ function afficherPanier(panier) {
     liste.append(item);
   }
   document.getElementById("sous-total").textContent = formaterDH(panier.sous_total);
+  afficherRepartition("repartition-panier", panier.repartition, "Répartition équitable du panier");
+}
+
+function creerBarreEquitable(tauxPct) {
+  const barre = element("div", "", "barre-equitable");
+  barre.setAttribute("role", "img");
+  barre.setAttribute(
+    "aria-label",
+    `${tauxPct} % aux coopératives, ${Math.round((100 - tauxPct) * 10) / 10} % plateforme`,
+  );
+  const partCoop = element("span", "", "part-coop");
+  partCoop.style.flexGrow = String(tauxPct);
+  const partPlateforme = element("span", "", "part-plateforme");
+  partPlateforme.style.flexGrow = String(Math.max(0, 100 - tauxPct));
+  barre.append(partCoop, partPlateforme);
+  return barre;
+}
+
+function afficherRepartition(zoneId, repartition, titre) {
+  const zone = document.getElementById(zoneId);
+  if (!repartition || repartition.montant_produits === 0) {
+    zone.hidden = true;
+    zone.replaceChildren();
+    return;
+  }
+  const enfants = [
+    element("p", titre, "equitable-titre"),
+    creerBarreEquitable(repartition.taux_cooperative_pct),
+    element(
+      "p",
+      `${repartition.taux_cooperative_pct} % aux coopératives : ${formaterDH(repartition.part_cooperatives)} · Plateforme : ${formaterDH(repartition.commission_plateforme)}`,
+      "equitable-legende",
+    ),
+  ];
+  if (repartition.frais_livraison > 0) {
+    enfants.push(
+      element("p", `Livraison : ${formaterDH(repartition.frais_livraison)}`, "equitable-legende"),
+    );
+  }
+  const liste = element("ul", "", "equitable-coops");
+  for (const part of repartition.par_cooperative) {
+    liste.append(element("li", `${part.cooperative} : ${formaterDH(part.part_cooperative)}`));
+  }
+  enfants.push(liste);
+  zone.replaceChildren(...enfants);
+  zone.hidden = false;
+}
+
+async function chargerImpactEquitable() {
+  try {
+    const impact = await appeler("/impact-equitable");
+    const texte =
+      impact.nombre_commandes === 0
+        ? "Commerce équitable · 92 % du prix des produits reviennent aux coopératives"
+        : `Impact équitable · ${formaterDH(impact.repartition.part_cooperatives)} reversés aux coopératives (${impact.nombre_commandes} commande(s))`;
+    document.getElementById("impact-equitable").textContent = texte;
+  } catch {
+    document.getElementById("impact-equitable").textContent = "";
+  }
 }
 
 // --- Catalogue -------------------------------------------------------------------------------
@@ -79,6 +138,18 @@ function carteProduit(produit) {
   carte.append(element("p", formaterDH(produit.prix), "prix"));
   const libelles = { en_stock: `En stock : ${produit.stock}`, sur_mesure: `Sur mesure · ${produit.delai_livraison_jours} jours`, numerique: "Accès en ligne" };
   carte.append(element("span", libelles[produit.type], "badge"));
+  const commission = Math.round((produit.prix * 8) / 100);
+  const partCoop = produit.prix - commission;
+  const equitable = element("div", "", "equitable-carte");
+  equitable.append(
+    creerBarreEquitable(92),
+    element(
+      "p",
+      `Coopérative : ${formaterDH(partCoop)} (92 %) · Plateforme : ${formaterDH(commission)}`,
+      "equitable-legende",
+    ),
+  );
+  carte.append(equitable);
   const bouton = element("button", "Ajouter au panier");
   bouton.type = "button";
   bouton.disabled = !produit.disponible;
@@ -148,6 +219,8 @@ function brancherCommande() {
       };
       const commande = await appeler("/commandes", { method: "POST", body: JSON.stringify(corps) });
       afficherMessage("message-commande", `Commande ${commande.numero} ${commande.statut} · total ${formaterDH(commande.total)} · livraison estimée sous ${commande.delai_livraison_jours} jours.`);
+      afficherRepartition("repartition-commande", commande.repartition, `Impact équitable · ${commande.numero}`);
+      chargerImpactEquitable();
       afficherPanier(await obtenirPanier());
       chargerProduits(); // les stocks ont changé
     } catch (erreur) {
@@ -180,4 +253,5 @@ brancherCommande();
 brancherAssistant();
 chargerCategories();
 chargerProduits();
+chargerImpactEquitable();
 obtenirPanier().then(afficherPanier).catch(() => {});

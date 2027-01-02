@@ -11,6 +11,12 @@ from typing import Literal
 from pydantic import BaseModel, Field
 
 from soukconnect.commande import Commande
+from soukconnect.equitable import (
+    PartCooperative,
+    RepartitionEquitable,
+    repartir_commande,
+    repartir_panier,
+)
 from soukconnect.panier import Panier
 from soukconnect.produit import Produit, ProduitEnStock, ProduitNumerique
 
@@ -76,11 +82,55 @@ class LignePanierDto(BaseModel):
     sous_total: int
 
 
+class PartCooperativeDto(BaseModel):
+    cooperative: str
+    montant_brut: int
+    part_cooperative: int
+    commission_plateforme: int
+
+    @classmethod
+    def depuis(cls, part: PartCooperative) -> PartCooperativeDto:
+        return cls(
+            cooperative=part.cooperative,
+            montant_brut=centimes(part.montant_brut),
+            part_cooperative=centimes(part.part_cooperative),
+            commission_plateforme=centimes(part.commission_plateforme),
+        )
+
+
+class RepartitionEquitableDto(BaseModel):
+    montant_produits: int
+    part_cooperatives: int
+    commission_plateforme: int
+    frais_livraison: int
+    taux_cooperative_pct: float
+    par_cooperative: list[PartCooperativeDto]
+
+    @classmethod
+    def depuis(cls, repartition: RepartitionEquitable) -> RepartitionEquitableDto:
+        return cls(
+            montant_produits=centimes(repartition.montant_produits),
+            part_cooperatives=centimes(repartition.part_cooperatives),
+            commission_plateforme=centimes(repartition.commission_plateforme),
+            frais_livraison=centimes(repartition.frais_livraison),
+            taux_cooperative_pct=repartition.taux_cooperative_pct,
+            par_cooperative=[
+                PartCooperativeDto.depuis(part) for part in repartition.par_cooperative
+            ],
+        )
+
+
+class ImpactEquitableDto(BaseModel):
+    nombre_commandes: int
+    repartition: RepartitionEquitableDto
+
+
 class PanierDto(BaseModel):
     id: str
     lignes: list[LignePanierDto]
     nombre_articles: int
     sous_total: int
+    repartition: RepartitionEquitableDto
 
     @classmethod
     def depuis(cls, identifiant: str, panier: Panier) -> PanierDto:
@@ -99,6 +149,7 @@ class PanierDto(BaseModel):
             lignes=lignes,
             nombre_articles=panier.nombre_articles(),
             sous_total=centimes(panier.sous_total()),
+            repartition=RepartitionEquitableDto.depuis(repartir_panier(panier)),
         )
 
 
@@ -127,6 +178,7 @@ class CommandeDto(BaseModel):
     delai_livraison_jours: int
     paiement: str | None
     reference_paiement: str | None
+    repartition: RepartitionEquitableDto
 
     @classmethod
     def depuis(cls, commande: Commande) -> CommandeDto:
@@ -150,6 +202,7 @@ class CommandeDto(BaseModel):
             delai_livraison_jours=commande.delai_livraison_jours(),
             paiement=recu.moyen if recu else None,
             reference_paiement=recu.reference if recu else None,
+            repartition=RepartitionEquitableDto.depuis(repartir_commande(commande)),
         )
 
 

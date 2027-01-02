@@ -1,6 +1,7 @@
 :root {
   --vert: #1f6f5c;
   --vert-clair: #e7f3ef;
+  --or: #d99b26;
   --sable: #f7f3ec;
   --texte: #1d2521;
   --gris: #5b6660;
@@ -18,6 +19,16 @@ body { margin: 0; }
 .entete { background: var(--vert); color: #fff; padding-block: 1.25rem; padding-inline: 1.5rem; }
 .entete h1 { margin: 0; font-size: 1.6rem; }
 .entete p { margin-block: 0.25rem 0; opacity: 0.9; }
+.impact-bandeau {
+  display: inline-block;
+  margin-block: 0.6rem 0;
+  padding-block: 0.25rem;
+  padding-inline: 0.7rem;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.16);
+  font-size: 0.85rem;
+}
+.impact-bandeau:empty { display: none; }
 
 .mise-en-page {
   display: grid;
@@ -54,6 +65,29 @@ button:disabled { background: #9aa59f; border-color: #9aa59f; cursor: not-allowe
 .lignes li { display: flex; justify-content: space-between; gap: 0.5rem; align-items: center; }
 .lignes button { padding: 0.2rem 0.5rem; background: #fff; color: var(--erreur); border-color: var(--erreur); }
 .total { border-block-start: 1px solid #e3e7e4; padding-block-start: 0.5rem; }
+
+.equitable-carte { display: grid; gap: 0.25rem; margin-block: 0.15rem; }
+.equitable-bloc {
+  background: var(--vert-clair);
+  border-radius: 8px;
+  padding: 0.65rem 0.75rem;
+  margin-block: 0.5rem 0.75rem;
+  display: grid;
+  gap: 0.35rem;
+}
+.equitable-titre { margin: 0; font-size: 0.85rem; font-weight: 700; color: var(--vert); }
+.barre-equitable {
+  display: flex;
+  inline-size: 100%;
+  block-size: 7px;
+  border-radius: 999px;
+  overflow: hidden;
+  background: #dce5e1;
+}
+.part-coop { background: var(--vert); }
+.part-plateforme { background: var(--or); }
+.equitable-legende { margin: 0; font-size: 0.78rem; color: var(--gris); }
+.equitable-coops { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.15rem; font-size: 0.8rem; }
 
 .message { min-block-size: 1.2em; margin-block: 0.5rem; }
 .message.erreur { color: var(--erreur); }
