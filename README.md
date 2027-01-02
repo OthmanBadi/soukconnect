@@ -54,6 +54,7 @@ python -m pip install -r requirements.txt
 | GET | `/paniers/{id}/repartition` | Répartition équitable d'un panier | 200 | 404 |
 | GET | `/commandes/{numero}/repartition` | Répartition équitable d'une commande (`X-Client-Email`) | 200 | 403, 404 |
 | GET | `/impact-equitable` | Impact cumulé des commandes actives | 200 | |
+| GET | `/coffret?budget=&categorie=&multiCoop=&maxArticles=` | Composer un coffret sous budget | 200 | 422 |
 
 ## Architecture
 
@@ -77,6 +78,10 @@ Recherche des passages par TF-IDF dans `donnees/faq/`, puis réponse extractive 
 ## Transparence équitable
 
 Chaque produit, panier et commande expose la répartition exacte entre la coopérative (**92 %**) et la commission de plateforme (**8 %**), en `Decimal` côté domaine (`soukconnect/equitable.py`) et en centimes entiers côté API, avec ventilation par coopérative et suivi de l'impact cumulé (`/api/v1/impact-equitable`).
+
+## Coffret coopératif
+
+L'endpoint `GET /api/v1/coffret` (`soukconnect/coffret.py`) compose automatiquement un assortiment de produits disponibles respectant un budget donné (en tenant compte des 35 DH de frais de port et de la gratuité au-delà de 500 DH), en privilégiant la diversité entre coopératives et en affichant la répartition équitable du coffret avec ajout en un clic au panier.
 
 ## Limites connues
 

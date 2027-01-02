@@ -57,6 +57,26 @@
         <div id="repartition-commande" class="equitable-bloc" hidden></div>
       </section>
 
+      <section aria-labelledby="titre-coffret" class="carte-bloc">
+        <h2 id="titre-coffret">Composer un coffret</h2>
+        <form id="form-coffret">
+          <label>Budget maximum (DH)
+            <input type="number" name="budget" min="50" step="10" value="550" required>
+          </label>
+          <label>Catégorie
+            <select name="categorie" id="coffret-categorie"><option value="">Toutes</option></select>
+          </label>
+          <label class="case-a-cocher">
+            <input type="checkbox" name="multiCoop" checked>
+            <span>Favoriser plusieurs coopératives</span>
+          </label>
+          <button type="submit">Composer le coffret</button>
+        </form>
+        <p id="message-coffret" class="message" aria-live="polite"></p>
+        <div id="resultat-coffret" class="coffret-resultat" hidden></div>
+        <div id="repartition-coffret" class="equitable-bloc" hidden></div>
+      </section>
+
       <section aria-labelledby="titre-assistant" class="carte-bloc">
         <h2 id="titre-assistant">Assistant client</h2>
         <form id="form-assistant">

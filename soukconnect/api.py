@@ -13,6 +13,7 @@ from fastapi.staticfiles import StaticFiles
 from soukconnect.catalogue import ProduitIntrouvable
 from soukconnect.categories import Categorie
 from soukconnect.client import Client
+from soukconnect.coffret import composer_coffret
 from soukconnect.depots import RessourceIntrouvable
 from soukconnect.donnees_demo import Etat, creer_etat_demo
 from soukconnect.equitable import (
@@ -30,6 +31,7 @@ from soukconnect.exceptions import (
 )
 from soukconnect.schemas import (
     CategorieDto,
+    CoffretDto,
     CommandeDto,
     CommandeIn,
     ImpactEquitableDto,
@@ -206,6 +208,26 @@ def impact_equitable(etat: EtatInjecte):
         nombre_commandes=nombre,
         repartition=RepartitionEquitableDto.depuis(repartition),
     )
+
+
+# --- Coffret coopératif ------------------------------------------------------------------
+@routeur.get("/coffret", response_model=CoffretDto, tags=["coffret"])
+def proposer_coffret(
+    etat: EtatInjecte,
+    budget: Annotated[int, Query(gt=0)],
+    categorie: str | None = None,
+    multi_coop: Annotated[bool, Query(alias="multiCoop")] = True,
+    max_articles: Annotated[int, Query(alias="maxArticles", ge=1, le=10)] = 5,
+):
+    budget_dh = Decimal(budget) / 100
+    candidats = etat.catalogue.rechercher(categorie=categorie, prix_max=budget_dh)
+    coffret = composer_coffret(
+        candidats,
+        budget_dh,
+        multi_cooperatives=multi_coop,
+        max_articles=max_articles,
+    )
+    return CoffretDto.depuis(coffret, etat.catalogue.categorie_de)
 
 
 # --- Assistant IA ------------------------------------------------------------------------
