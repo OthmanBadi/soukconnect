@@ -12,6 +12,7 @@
   <header class="entete">
     <h1>SoukConnect</h1>
     <p>Les coopératives d'artisans marocains, en ligne.</p>
+    <p id="impact-equitable" class="impact-bandeau" aria-live="polite"></p>
   </header>
 
   <main class="mise-en-page">
@@ -34,6 +35,7 @@
         <h2 id="titre-panier">Panier</h2>
         <ul id="lignes-panier" class="lignes"></ul>
         <p class="total">Sous-total : <strong id="sous-total">0,00 DH</strong></p>
+        <div id="repartition-panier" class="equitable-bloc" hidden></div>
         <form id="form-commande">
           <label>Moyen de paiement
             <select name="moyen" id="moyen">
@@ -52,6 +54,7 @@
           <button type="submit">Commander</button>
         </form>
         <p id="message-commande" class="message" aria-live="polite"></p>
+        <div id="repartition-commande" class="equitable-bloc" hidden></div>
       </section>
 
       <section aria-labelledby="titre-assistant" class="carte-bloc">

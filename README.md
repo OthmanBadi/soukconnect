@@ -50,6 +50,10 @@ python -m pip install -r requirements.txt
 | POST | `/commandes/{numero}/expedition` | Expédier (back-office) | 200 | 409 |
 | DELETE | `/commandes/{numero}` | Annuler | 204 | 409 déjà expédiée |
 | POST | `/assistant/questions` | Question à l'assistant | 200 | 422 |
+| GET | `/produits/{sku}/repartition` | Part coopérative / plateforme d'un produit | 200 | 404 |
+| GET | `/paniers/{id}/repartition` | Répartition équitable d'un panier | 200 | 404 |
+| GET | `/commandes/{numero}/repartition` | Répartition équitable d'une commande (`X-Client-Email`) | 200 | 403, 404 |
+| GET | `/impact-equitable` | Impact cumulé des commandes actives | 200 | |
 
 ## Architecture
 
@@ -69,6 +73,10 @@ Patterns utilisés : Strategy (remises, livraison, générateur de l'assistant),
 
 Recherche des passages par TF-IDF dans `donnees/faq/`, puis réponse extractive citant sa source ; refus poli sous un seuil de pertinence ; passages contenant des instructions filtrés (injection de prompt). Option : générateur local Ollama (`GenerateurOllama`), aucune donnée ne quitte le poste.
 Évaluation sur 15 questions de référence : hit@1 = 87 %, hit@3 = 100 % (seuils vérifiés par `tests/test_assistant.py`).
+
+## Transparence équitable
+
+Chaque produit, panier et commande expose la répartition exacte entre la coopérative (**92 %**) et la commission de plateforme (**8 %**), en `Decimal` côté domaine (`soukconnect/equitable.py`) et en centimes entiers côté API, avec ventilation par coopérative et suivi de l'impact cumulé (`/api/v1/impact-equitable`).
 
 ## Limites connues
 

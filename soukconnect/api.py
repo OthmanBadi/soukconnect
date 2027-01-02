@@ -15,6 +15,12 @@ from soukconnect.categories import Categorie
 from soukconnect.client import Client
 from soukconnect.depots import RessourceIntrouvable
 from soukconnect.donnees_demo import Etat, creer_etat_demo
+from soukconnect.equitable import (
+    cumuler_impact,
+    repartir_commande,
+    repartir_panier,
+    repartir_produit,
+)
 from soukconnect.exceptions import (
     ErreurSoukConnect,
     PaiementRefuse,
@@ -26,11 +32,14 @@ from soukconnect.schemas import (
     CategorieDto,
     CommandeDto,
     CommandeIn,
+    ImpactEquitableDto,
     LigneIn,
     PanierDto,
     PanierIn,
+    PartCooperativeDto,
     ProduitDto,
     QuestionIn,
+    RepartitionEquitableDto,
     ReponseDto,
 )
 
@@ -156,6 +165,47 @@ def expedier_commande(numero: str, etat: EtatInjecte):
 def annuler_commande(numero: str, etat: EtatInjecte):
     etat.service_commande.annuler(numero)
     return Response(status_code=204)
+
+
+# --- Transparence équitable --------------------------------------------------------------
+@routeur.get("/produits/{sku}/repartition", response_model=PartCooperativeDto, tags=["equitable"])
+def repartition_produit(sku: str, etat: EtatInjecte):
+    produit = etat.catalogue.catalogue.trouver(sku)
+    return PartCooperativeDto.depuis(repartir_produit(produit))
+
+
+@routeur.get(
+    "/paniers/{panier_id}/repartition",
+    response_model=RepartitionEquitableDto,
+    tags=["equitable"],
+)
+def repartition_panier(panier_id: str, etat: EtatInjecte):
+    return RepartitionEquitableDto.depuis(repartir_panier(etat.paniers.obtenir(panier_id)))
+
+
+@routeur.get(
+    "/commandes/{numero}/repartition",
+    response_model=RepartitionEquitableDto,
+    tags=["equitable"],
+)
+def repartition_commande(
+    numero: str,
+    etat: EtatInjecte,
+    email_client: Annotated[str | None, Header(alias="X-Client-Email")] = None,
+):
+    commande = etat.commandes.obtenir(numero)
+    if email_client is not None and email_client.lower() != commande.client.email:
+        raise HTTPException(status_code=403, detail="Accès refusé")
+    return RepartitionEquitableDto.depuis(repartir_commande(commande))
+
+
+@routeur.get("/impact-equitable", response_model=ImpactEquitableDto, tags=["equitable"])
+def impact_equitable(etat: EtatInjecte):
+    nombre, repartition = cumuler_impact(etat.commandes.toutes())
+    return ImpactEquitableDto(
+        nombre_commandes=nombre,
+        repartition=RepartitionEquitableDto.depuis(repartition),
+    )
 
 
 # --- Assistant IA ------------------------------------------------------------------------
